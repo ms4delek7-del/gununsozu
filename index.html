@@ -422,8 +422,10 @@
     <div class="modal-backdrop hidden" id="iosModal" role="dialog" aria-modal="true" aria-labelledby="iosModalTitle">
       <div class="modal-card">
         <h3 id="iosModalTitle">Ana Ekrana Ekle</h3>
-        <p>iPhone / iPad'de <strong>Günün Özü</strong>'nü uygulama olarak kullanmak için:</p>
-        <p>1. Alt menüdeki <strong>Paylaş</strong> (kare içinde yukarı ok) simgesine dokunun.<br>2. <strong>"Ana Ekrana Ekle"</strong> seçeneğini seçin.</p>
+        <div id="installGuideBody">
+          <p>iPhone / iPad'de <strong>Günün Özü</strong>'nü uygulama olarak kullanmak için:</p>
+          <p>1. Alt menüdeki <strong>Paylaş</strong> (kare içinde yukarı ok) simgesine dokunun.<br>2. <strong>"Ana Ekrana Ekle"</strong> seçeneğini seçin.</p>
+        </div>
         <button class="btn btn-install" id="closeIosModal">Anladım</button>
       </div>
     </div>
@@ -799,7 +801,29 @@
       themeToggle.textContent = isDark ? '🌙' : '☀️';
     });
 
-    // Tek dosya içi PWA Manifest tanımlaması
+    // Chrome/Android PWA kurulum şartı için dinamik PNG ikon üretici (192x192 ve 512x512)
+    function createAppIconDataUrl(size) {
+      const iconCanvas = document.createElement('canvas');
+      iconCanvas.width = size;
+      iconCanvas.height = size;
+      const ictx = iconCanvas.getContext('2d');
+
+      const grad = ictx.createLinearGradient(0, 0, size, size);
+      grad.addColorStop(0, '#facc15');
+      grad.addColorStop(0.5, '#f59e0b');
+      grad.addColorStop(1, '#ea580c');
+      ictx.fillStyle = grad;
+      ictx.fillRect(0, 0, size, size);
+
+      ictx.fillStyle = '#ffffff';
+      ictx.font = `700 ${Math.round(size * 0.44)}px 'Playfair Display', Georgia, serif`;
+      ictx.textAlign = 'center';
+      ictx.textBaseline = 'middle';
+      ictx.fillText('GÖ', size / 2, size / 2 + size * 0.03);
+      return iconCanvas.toDataURL('image/png');
+    }
+
+    // Tek dosya içi PWA Manifest tanımlaması (ikonlar dahil)
     const manifestData = {
       name: "Günün Özü",
       short_name: "Günün Özü",
@@ -807,7 +831,11 @@
       display: "standalone",
       background_color: "#f59e0b",
       theme_color: "#f59e0b",
-      description: "Her sabah saat 08:00'de anlamlı güzel sözler."
+      description: "Her sabah saat 08:00'de anlamlı güzel sözler.",
+      icons: [
+        { src: createAppIconDataUrl(192), sizes: "192x192", type: "image/png", purpose: "any maskable" },
+        { src: createAppIconDataUrl(512), sizes: "512x512", type: "image/png", purpose: "any maskable" }
+      ]
     };
     const manifestBlob = new Blob([JSON.stringify(manifestData)], { type: 'application/json' });
     const manifestLink = document.createElement('link');
@@ -819,7 +847,11 @@
     const installBtn = document.getElementById('installBtn');
     const iosModal = document.getElementById('iosModal');
     const closeIosModal = document.getElementById('closeIosModal');
+    const installGuideBody = document.getElementById('installGuideBody');
     let deferredPrompt = null;
+
+    const isAndroid = /Android/i.test(navigator.userAgent);
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
 
     // Uygulama zaten ana ekrandan (standalone) açıldıysa butonu gizle
     const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
@@ -852,7 +884,22 @@
         }
         deferredPrompt = null;
       } else {
-        // iOS Safari veya otomatik istemi desteklemeyen tarayıcılarda rehber göster
+        // Cihaza göre açıklayıcı rehber göster
+        if (isAndroid) {
+          installGuideBody.innerHTML = `
+            <p>Android'de <strong>Günün Özü</strong>'nü ana ekrana eklemek için:</p>
+            <p>1. Sağ üstteki <strong>⋮ (Üç Nokta)</strong> menüsüne dokunun.<br>2. <strong>"Ana ekrana ekle"</strong> veya <strong>"Uygulamayı yükle"</strong> seçeneğini seçin.</p>
+          `;
+        } else if (isIOS) {
+          installGuideBody.innerHTML = `
+            <p>iPhone / iPad'de <strong>Günün Özü</strong>'nü uygulama olarak kullanmak için:</p>
+            <p>1. Alt menüdeki <strong>Paylaş</strong> (kare içinde yukarı ok) simgesine dokunun.<br>2. <strong>"Ana Ekrana Ekle"</strong> seçeneğini seçin.</p>
+          `;
+        } else {
+          installGuideBody.innerHTML = `
+            <p>Tarayıcı menüsünden <strong>"Uygulamayı yükle"</strong> veya <strong>"Ana ekrana ekle"</strong> seçeneğini kullanarak ekleyebilirsiniz.</p>
+          `;
+        }
         iosModal.classList.remove('hidden');
       }
     });

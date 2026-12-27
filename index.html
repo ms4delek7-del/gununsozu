@@ -774,8 +774,8 @@
       const { quote } = getTodayData();
       const options = {
         body: `“${quote.text}” — ${quote.author}`,
-        icon: appIconDataUrl,
-        badge: appIconDataUrl
+        icon: 'icon-192.png',
+        badge: 'icon-192.png'
       };
 
       // Android Chrome'da new Notification() hata verir; önce Service Worker ile gönder
@@ -800,7 +800,9 @@
 
     document.getElementById('enableNotifBtn').addEventListener('click', async () => {
       if (!('Notification' in window)) {
-        statusMsg.textContent = 'Bu tarayıcı bildirimleri desteklemiyor. iOS için uygulamayı önce Ana Ekrana ekleyin.';
+        statusMsg.textContent = isIOS
+          ? 'iPhone/iPad’de bildirimler için önce uygulamayı Ana Ekrana ekleyip oradan açın.'
+          : 'Bu tarayıcı bildirimleri desteklemiyor.';
         return;
       }
 
@@ -811,7 +813,7 @@
       }
 
       if (Notification.permission === 'denied') {
-        statusMsg.textContent = 'Bildirim izni engellenmiş. Tarayıcı adres çubuğundaki kilit/ayar simgesinden Bildirimler → İzin Ver yapın.';
+        statusMsg.textContent = 'Bildirim izni engellenmiş. Adres çubuğundaki kilit/ayar simgesinden Bildirimler → İzin Ver yapın.';
         return;
       }
 
@@ -882,11 +884,35 @@
       installBtn.classList.add('hidden');
     }
 
-    installBtn.addEventListener('click', () => {
+    // Android Chrome için gerçek "Uygulamayı Yükle" pop-up'ını yakala
+    let deferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredPrompt = null;
+      installBtn.classList.add('hidden');
+      statusMsg.textContent = 'Uygulama ana ekranınıza başarıyla eklendi!';
+    });
+
+    installBtn.addEventListener('click', async () => {
+      // Android Chrome gerçek kurulum penceresini destekliyorsa doğrudan aç
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') {
+          installBtn.classList.add('hidden');
+        }
+        deferredPrompt = null;
+        return;
+      }
+
       if (isAndroid) {
         installGuideBody.innerHTML = `
           <p>Android'de <strong>Günün Özü</strong>'nü ana ekrana eklemek için:</p>
-          <p>1. Sağ üstteki <strong>⋮ (Üç Nokta)</strong> menüsüne dokunun.<br>2. <strong>"Ana ekrana ekle"</strong> seçeneğini seçin.<br>3. Onaylayıp kısayolu oluşturun.</p>
+          <p>1. Sağ üstteki <strong>⋮ (Üç Nokta)</strong> menüsüne dokunun.<br>2. <strong>"Ana ekrana ekle"</strong> veya <strong>"Uygulamayı yükle"</strong> seçeneğini seçin.<br>3. Onaylayıp kurulumu tamamlayın.</p>
         `;
       } else if (isIOS) {
         installGuideBody.innerHTML = `

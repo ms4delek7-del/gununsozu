@@ -11,6 +11,10 @@
   <meta name="description" content="Her sabah saat 08:00'de anlamlı güzel sözler ve estetik görseller paylaşan modern web uygulaması." />
   <title>Günün Özü</title>
 
+  <!-- PWA Manifest Bağlantısı (Android/Chrome Kurulumu İçin Zorunlu) -->
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+
   <!-- 10 Farklı Türkçe Destekli Google Font -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -765,14 +769,33 @@
     });
 
     // Bildirim gönderme
-    function sendNotification() {
+    async function sendNotification() {
       if (!('Notification' in window) || Notification.permission !== 'granted') return;
       const { quote } = getTodayData();
       const options = {
         body: `“${quote.text}” — ${quote.author}`,
-        icon: appIconDataUrl
+        icon: appIconDataUrl,
+        badge: appIconDataUrl
       };
-      new Notification('Günün Özü ☀️', options);
+
+      // Android Chrome'da new Notification() hata verir; önce Service Worker ile gönder
+      if ('serviceWorker' in navigator) {
+        try {
+          const reg = await navigator.serviceWorker.ready;
+          if (reg && reg.showNotification) {
+            await reg.showNotification('Günün Özü ☀️', options);
+            return;
+          }
+        } catch (err) {
+          // Yedek olarak masaüstü yöntemine geç
+        }
+      }
+
+      try {
+        new Notification('Günün Özü ☀️', options);
+      } catch (err) {
+        // Desteklenmeyen mobil ortamlarda sessizce geç
+      }
     }
 
     document.getElementById('enableNotifBtn').addEventListener('click', async () => {
@@ -783,7 +806,7 @@
 
       if (Notification.permission === 'granted') {
         statusMsg.textContent = "Bildirimler zaten aktif! Her sabah 08:00'de hatırlatılacak.";
-        sendNotification();
+        await sendNotification();
         return;
       }
 
@@ -796,7 +819,7 @@
         const perm = await Notification.requestPermission();
         if (perm === 'granted') {
           statusMsg.textContent = "Bildirimler aktif! Her sabah 08:00'de hatırlatılacak.";
-          sendNotification();
+          await sendNotification();
         } else if (perm === 'denied') {
           statusMsg.textContent = 'Bildirim izni reddedildi. Tarayıcı ayarlarından tekrar izin verebilirsiniz.';
         } else {
@@ -890,6 +913,14 @@
     });
 
     // Uygulamayı başlat
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {
+          // Service Worker kaydı başarısız olursa sessizce devam et
+        });
+      });
+    }
+
     renderCard();
     updateClocks();
     setInterval(updateClocks, 1000);

@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#f59e0b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Günün Özü" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="description" content="Her sabah saat 08:00'de anlamlı güzel sözler ve estetik görseller paylaşan modern web uygulaması." />
+  <title>Günün Özü</title>
+
+  <!-- 10 Farklı Türkçe Destekli Google Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Dancing+Script:wght@600;700&family=Lora:ital,wght@0,500;0,700;1,500&family=Merriweather:ital,wght@0,700;1,400&family=Montserrat:wght@500;700;800&family=Oswald:wght@500;600&family=Pacifico&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* Tema Değişkenleri (Açık / Koyu) */
+    :root {
+      --text-main: #451a03;
+      --text-muted: #78350f;
+      --accent: #ea580c;
+      --accent-hover: #c2410c;
+      --border: rgba(255, 255, 255, 0.45);
+      --glass-bg: rgba(255, 255, 255, 0.32);
+    }
+
+    [data-theme="dark"] {
+      --text-main: #fef3c7;
+      --text-muted: #fde68a;
+      --accent: #f59e0b;
+      --accent-hover: #d97706;
+      --border: rgba(251, 191, 36, 0.35);
+      --glass-bg: rgba(30, 15, 5, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* Canlı ve animasyonlu sarı-turuncu-kehribar arka plan gradyanı */
+    @keyframes amberFlow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      min-height: 100vh;
+      width: 100%;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 14px;
+      color: var(--text-main);
+      background: linear-gradient(-45deg, #fde047, #facc15, #f59e0b, #fb923c, #ea580c, #d97706, #fbbf24);
+      background-size: 360% 360%;
+      animation: amberFlow 12s ease infinite;
+      transition: color 0.3s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 520px;
+      background: transparent;
+      border: none;
+      border-radius: 26px;
+      padding: 8px 4px;
+      box-shadow: none;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 0 4px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      color: var(--text-main);
+    }
+
+    .brand span {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .theme-btn {
+      background: var(--glass-bg);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      transition: transform 0.2s, background 0.2s;
+    }
+
+    .theme-btn:hover {
+      transform: scale(1.08);
+      background: rgba(255, 255, 255, 0.5);
+    }
+
+    .clock-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--glass-bg);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 0.82rem;
+    }
+
+    .clock-bar strong {
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    /* 4:5 Oranında Yüksek Çözünürlüklü Canvas Kapsayıcısı */
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      max-width: min(100%, 54vh);
+      margin: 0 auto;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 18px 40px rgba(69, 26, 3, 0.35);
+      background: #1c1917;
+      aspect-ratio: 4 / 5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .canvas-wrap canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: contain;
+    }
+
+    .canvas-wrap canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+    }
+
+    .loading-text {
+      position: absolute;
+      color: #fef3c7;
+      font-size: 0.9rem;
+      font-weight: 600;
+      pointer-events: none;
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-family: 'Poppins', sans-serif;
+      font-weight: 600;
+      font-size: 0.8rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    /* Kompakt ve Zarif Resmi İndir Butonu (Pill Glassmorphic) */
+    .btn-download {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.16));
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: var(--text-main);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      padding: 8px 18px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.35px;
+      border-radius: 999px;
+      gap: 7px;
+      box-shadow: 0 6px 18px rgba(69, 26, 3, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    .btn-download svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .btn-download:hover {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.28));
+      border-color: rgba(255, 255, 255, 0.9);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(120, 53, 15, 0.22), 0 0 16px rgba(253, 224, 71, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    }
+
+    .btn-download:hover svg {
+      transform: translateY(1.5px);
+    }
+
+    .btn-download:active {
+      transform: translateY(0);
+    }
+
+    [data-theme="dark"] .btn-download {
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.2), rgba(30, 15, 5, 0.45));
+      border-color: rgba(251, 191, 36, 0.45);
+      color: #fef3c7;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(254, 243, 199, 0.2);
+    }
+
+    [data-theme="dark"] .btn-download:hover {
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.32), rgba(30, 15, 5, 0.58));
+      border-color: rgba(253, 224, 71, 0.78);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45), 0 0 18px rgba(245, 158, 11, 0.28), inset 0 1px 0 rgba(254, 243, 199, 0.3);
+    }
+
+    .btn-notif {
+      background: var(--glass-bg);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+    }
+
+    .btn-notif:hover {
+      background: rgba(255, 255, 255, 0.5);
+    }
+
+    /* Uygulamayı İndir / Ana Ekrana Ekle Butonu */
+    .btn-install {
+      background: linear-gradient(135deg, #ea580c, #d97706);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      box-shadow: 0 6px 18px rgba(234, 88, 12, 0.35);
+    }
+
+    .btn-install:hover {
+      background: linear-gradient(135deg, #c2410c, #b45309);
+      transform: translateY(-2px);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* iOS Ana Ekrana Ekleme Rehber Modalı */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 1000;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 340px;
+      background: #fffbeb;
+      color: #451a03;
+      border-radius: 20px;
+      padding: 22px;
+      text-align: center;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(217, 119, 6, 0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    [data-theme="dark"] .modal-card {
+      background: #1c1008;
+      color: #fef3c7;
+      border-color: rgba(251, 191, 36, 0.35);
+    }
+
+    .modal-card h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.25rem;
+    }
+
+    .modal-card p {
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+
+    .status {
+      text-align: center;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-main);
+      min-height: 18px;
+    }
+
+    /* Alt İmza ve LinkedIn İkonu */
+    footer {
+      margin-top: 18px;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #451a03;
+      background: rgba(255, 255, 255, 0.55);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      padding: 7px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      box-shadow: 0 6px 16px rgba(120, 53, 15, 0.14);
+    }
+
+    [data-theme="dark"] footer {
+      background: rgba(30, 15, 5, 0.75);
+      color: #fef3c7;
+      border-color: rgba(251, 191, 36, 0.25);
+    }
+
+    footer a {
+      display: inline-flex;
+      align-items: center;
+      color: #0a66c2;
+      transition: transform 0.2s ease;
+    }
+
+    footer a:hover {
+      transform: scale(1.18);
+    }
+  </style>
+</head>
+<body>
+
+  <main class="container">
+    <!-- Üst Başlık ve Tema Değiştirici -->
+    <header>
+      <div class="brand">
+        <h1>Günün Özü</h1>
+        <span id="currentDate">Yükleniyor...</span>
+      </div>
+      <button class="theme-btn" id="themeToggle" title="Temayı Değiştir" aria-label="Temayı Değiştir">🌙</button>
+    </header>
+
+    <!-- Canlı Saat ve 08:00 Geri Sayım Sayacı -->
+    <div class="clock-bar">
+      <div>Saat: <strong id="liveClock">--:--:--</strong></div>
+      <div>08:00'e kalan: <strong id="countdown">--:--:--</strong></div>
+    </div>
+
+    <!-- HTML5 Canvas (1080x1350) -->
+    <div class="canvas-wrap">
+      <span class="loading-text" id="loadingText">Görsel hazırlanıyor...</span>
+      <canvas id="quoteCanvas" width="1080" height="1350"></canvas>
+    </div>
+
+    <!-- Aksiyon Butonları (Yalnızca Resmi İndir ve Bildirim İzni) -->
+    <div class="actions">
+      <button class="btn btn-download" id="downloadBtn" aria-label="Resmi İndir">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3v12"></path>
+          <path d="m7 10 5 5 5-5"></path>
+          <path d="M5 21h14"></path>
+        </svg>
+        <span>Resmi İndir</span>
+      </button>
+      <button class="btn btn-install" id="installBtn">📲 Uygulamayı İndir</button>
+      <button class="btn btn-notif" id="enableNotifBtn">🔔 08:00 Bildirimlerini Aç</button>
+    </div>
+
+    <!-- iOS Ana Ekrana Ekleme Rehberi -->
+    <div class="modal-backdrop hidden" id="iosModal" role="dialog" aria-modal="true" aria-labelledby="iosModalTitle">
+      <div class="modal-card">
+        <h3 id="iosModalTitle">Ana Ekrana Ekle</h3>
+        <p>iPhone / iPad'de <strong>Günün Özü</strong>'nü uygulama olarak kullanmak için:</p>
+        <p>1. Alt menüdeki <strong>Paylaş</strong> (kare içinde yukarı ok) simgesine dokunun.<br>2. <strong>"Ana Ekrana Ekle"</strong> seçeneğini seçin.</p>
+        <button class="btn btn-install" id="closeIosModal">Anladım</button>
+      </div>
+    </div>
+
+    <!-- Durum Bilgilendirme Mesajı -->
+    <div class="status" id="statusMsg">Her sabah 08:00'de yeni söz, fotoğraf ve font otomatik yenilenir.</div>
+  </main>
+
+  <!-- Alt İmza & LinkedIn Bağlantısı -->
+  <footer>
+    <span>Designed By Mehmet Salih DELEK</span>
+    <a href="https://www.linkedin.com/in/mehmet-salih-d-88472017b/" target="_blank" rel="noopener noreferrer" title="LinkedIn Profili" aria-label="LinkedIn Profili">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/>
+      </svg>
+    </a>
+  </footer>
+
+  <script>
+    // 30 Anlamlı Türkçe Söz ve Yüksek Çözünürlüklü Unsplash Fotoğraf Havuzu
+    const QUOTES = [
+      { text: "Küçük adımlar, büyük yolculukların başlangıcıdır.", author: "Lao Tzu", img: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1080&q=85" },
+      { text: "Güneşin doğuşu, her zaman yeni bir umudun habercisidir.", author: "Anonim", img: "https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=1080&q=85" },
+      { text: "Mutluluk bir varış noktası değil, bir yolculuk biçimidir.", author: "Margaret Lee Runbeck", img: "https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=1080&q=85" },
+      { text: "Zorluklar, bizi daha güçlü kılan gizli öğretmenlerdir.", author: "Seneca", img: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1080&q=85" },
+      { text: "Bugün yaptığın şey, yarınki hayatını şekillendirir.", author: "Mahatma Gandhi", img: "https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1080&q=85" },
+      { text: "Sakin bir zihin, en büyük güçtür.", author: "Mevlânâ", img: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1080&q=85" },
+      { text: "Kalbinin ışığını takip et; karanlık yolları o aydınlatır.", author: "Anonim", img: "https://images.unsplash.com/photo-1495616811223-4d98c6e9c869?auto=format&fit=crop&w=1080&q=85" },
+      { text: "Sabır, acı bir meyve verir ama sonucu tatlıdır.", author: "Jean-Jacques Rousseau", img: "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1080&q=85" },
+      { text: "Her yeni sabah, yeniden başlamak için verilmiş bir armağandır.", author: "Anonim", img: "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1080&q=85" },
+      { text: "İyilik yap ve denize at; balık bilmezse Halik bilir.", author: "Türk Atasözü", img: "https://images.unsplash.com/photo-1505118380757-91f5f5632de0?auto=format&fit=crop&w=1080&q=85" },
+      { text: "Başarı, her gün tekrarlanan küçük çabaların toplamıdır.", author: "Robert Collier", img: "https://images.unsplash.com/photo-1472214103451-9374bd1c798e?auto=format&fit=crop&w=1080&q=85" },
+      { text: "Karanlıktan korkma; yıldızlar ancak karanlıkta parlar.", author: "Anonim", img: "https://images.unsplash.com/photo-1419242902214-272b3f66ee7a?auto=format&fit=crop&w=1080&q=85" },
+      { text: "Dün tarih oldu, yarın bir gizem; bugün ise bir armağandır.", author: "Eleanor Roosevelt", img: "https://images.unsplash.com/photo-1433086966358-54859d0ed716?auto=format&fit=crop&w=1080&q=85" },
+      { text: "Hayatta en hakiki mürşit ilimdir.", author: "Mustafa Kemal Atatürk", img: "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1080&q=85" },
+      { text: "Kendi yolunu çiz; başkasının izinde yürüyen iz bırakamaz.", author: "Anonim", img: "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1080&q=85" },
+      { text: "Umut, uyanık insanın rüyasıdır.", author: "Aristoteles", img: "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1080&q=85" },
+      { text: "Deniz durgun olduğunda herkes kaptandır.", author: "Türk Atasözü", img: "https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=1080&q=85" },
+      { text: "En karanlık an, şafaktan hemen önceki andır.", author: "Thomas Fuller", img: "https://images.unsplash.com/photo-1475924156734-496f6cac6ec1?auto=format&fit=crop&w=1080&q=85" },
+      { text: "Basitlik, zarafetin en saf halidir.", author: "Anonim", img: "https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1080&q=85" },
+      { text: "Bir mum diğer bir mumu tutuşturmakla ışığından bir şey kaybetmez.", author: "Mevlânâ", img: "https://images.unsplash.com/photo-1502082553048-f009c37129b9?auto=format&fit=crop&w=1080&q=85" },
+      { text: "Ne kadar yavaş gidersen git, durmadığın sürece sorun yoktur.", author: "Konfüçyüs", img: "https://images.unsplash.com/photo-1426604966848-d7adac402bff?auto=format&fit=crop&w=1080&q=85" },
+      { text: "Doğa acele etmez, yine de her şey tamamlanır.", author: "Lao Tzu", img: "https://images.unsplash.com/photo-1465146344425-f00d5f5c8f07?auto=format&fit=crop&w=1080&q=85" },
+      { text: "İçindeki denizi kurutmadan dalgalarla barış.", author: "Anonim", img: "https://images.unsplash.com/photo-1509316785289-025f5b846b35?auto=format&fit=crop&w=1080&q=85" },
+      { text: "Gülümsemek, en kısa mesafeli iyiliktir.", author: "Victor Borge", img: "https://images.unsplash.com/photo-1490730141103-6cac27aaab94?auto=format&fit=crop&w=1080&q=85" },
+      { text: "Hakikat sade ve yalındır.", author: "Anonim", img: "https://images.unsplash.com/photo-1518495973542-4542c06a5843?auto=format&fit=crop&w=1080&q=85" },
+      { text: "Her düşüş, ayağa kalkmayı yeniden öğretir.", author: "Anonim", img: "https://images.unsplash.com/photo-1464802686167-b939a6910659?auto=format&fit=crop&w=1080&q=85" },
+      { text: "Zaman, doğru ellerde en kıymetli sermayedir.", author: "Anonim", img: "https://images.unsplash.com/photo-1507608616759-54f48f0af0ee?auto=format&fit=crop&w=1080&q=85" },
+      { text: "Rüzgârı değiştiremezsin ama yelkenlerini ayarlayabilirsin.", author: "Anonim", img: "https://images.unsplash.com/photo-1500534623221-4d2dfd446369?auto=format&fit=crop&w=1080&q=85" },
+      { text: "Güzel bir söz, soğuk bir günde iç ısıtan bir ateştir.", author: "Anonim", img: "https://images.unsplash.com/photo-1476820865390-c52699811bb9?auto=format&fit=crop&w=1080&q=85" },
+      { text: "Kendine inanmak, yolun yarısını yürümektir.", author: "Theodore Roosevelt", img: "https://images.unsplash.com/photo-1506748686214-e9df14d4d9d0?auto=format&fit=crop&w=1080&q=85" }
+    ];
+
+    // 10 Farklı Türkçe Destekli Font
+    const FONTS = [
+      { name: "Playfair Display", css: "'Playfair Display', serif", scale: 1.0 },
+      { name: "Lora", css: "'Lora', serif", scale: 0.96 },
+      { name: "Caveat", css: "'Caveat', cursive", scale: 1.25 },
+      { name: "Montserrat", css: "'Montserrat', sans-serif", scale: 0.9 },
+      { name: "Dancing Script", css: "'Dancing Script', cursive", scale: 1.2 },
+      { name: "Cormorant Garamond", css: "'Cormorant Garamond', serif", scale: 1.08 },
+      { name: "Merriweather", css: "'Merriweather', serif", scale: 0.88 },
+      { name: "Oswald", css: "'Oswald', sans-serif", scale: 0.98 },
+      { name: "Pacifico", css: "'Pacifico', cursive", scale: 0.96 },
+      { name: "Poppins", css: "'Poppins', sans-serif", scale: 0.92 }
+    ];
+
+    const canvas = document.getElementById('quoteCanvas');
+    const ctx = canvas.getContext('2d');
+    const loadingText = document.getElementById('loadingText');
+    const statusMsg = document.getElementById('statusMsg');
+
+    let renderToken = 0;
+
+    // 08:00 bazlı döngü tarihi
+    function getCycleDate() {
+      const now = new Date();
+      const adjusted = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12, 0, 0);
+      if (now.getHours() < 8) {
+        adjusted.setDate(adjusted.getDate() - 1);
+      }
+      return adjusted;
+    }
+
+    function getCycleDayIndex() {
+      const adjusted = getCycleDate();
+      const start = new Date(2026, 0, 1, 12, 0, 0);
+      const diffDays = Math.round((adjusted - start) / (1000 * 60 * 60 * 24));
+      return Math.max(0, diffDays);
+    }
+
+    function getTodayData() {
+      const idx = getCycleDayIndex();
+      return {
+        quote: QUOTES[idx % QUOTES.length],
+        font: FONTS[idx % FONTS.length]
+      };
+    }
+
+    // Metni genişliğe göre otomatik satırlara böl
+    function wrapText(context, text, maxWidth) {
+      const words = text.split(' ');
+      const lines = [];
+      let currentLine = '';
+
+      for (let i = 0; i < words.length; i++) {
+        const testLine = currentLine ? currentLine + ' ' + words[i] : words[i];
+        const width = context.measureText(testLine).width;
+        if (width > maxWidth && currentLine) {
+          lines.push(currentLine);
+          currentLine = words[i];
+        } else {
+          currentLine = testLine;
+        }
+      }
+      if (currentLine) lines.push(currentLine);
+      return lines;
+    }
+
+    // Tainted Canvas ve takılma hatasını önlemek için 8 saniye zaman aşımlı CORS fetch
+    async function loadImageWithCorsFallback(url) {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 8000);
+      try {
+        const res = await fetch(url, { mode: 'cors', signal: controller.signal });
+        if (!res.ok) throw new Error('Network response not ok');
+        const blob = await res.blob();
+        const objectUrl = URL.createObjectURL(blob);
+        return await new Promise((resolve, reject) => {
+          const im = new Image();
+          im.onload = () => {
+            URL.revokeObjectURL(objectUrl);
+            resolve(im);
+          };
+          im.onerror = () => {
+            URL.revokeObjectURL(objectUrl);
+            reject(new Error('Image decode failed'));
+          };
+          im.src = objectUrl;
+        });
+      } catch (err) {
+        return null;
+      } finally {
+        clearTimeout(timeoutId);
+      }
+    }
+
+    // Günün görselini ve tipografisini Canvas üzerine çiz
+    async function renderCard() {
+      const currentToken = ++renderToken;
+      const { quote, font } = getTodayData();
+      loadingText.style.display = 'block';
+
+      try {
+        await document.fonts.ready;
+        await document.fonts.load(`700 62px ${font.css}`);
+      } catch (e) {
+        // Font yükleme hatasında varsayılan fontlarla devam et
+      }
+
+      if (currentToken !== renderToken) return;
+
+      const loadedImg = await loadImageWithCorsFallback(quote.img);
+      if (currentToken !== renderToken) return;
+
+      loadingText.style.display = 'none';
+      if (loadedImg) {
+        drawCanvas(loadedImg, quote, font);
+      } else {
+        drawFallbackCanvas(quote, font);
+      }
+    }
+
+    function drawCanvas(img, quote, font) {
+      const W = canvas.width;
+      const H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      // Fotoğrafı oranını bozmadan Canvas'a tam kapla (object-fit: cover)
+      const imgRatio = img.width / img.height;
+      const canvasRatio = W / H;
+      let sx = 0, sy = 0, sw = img.width, sh = img.height;
+      if (imgRatio > canvasRatio) {
+        sw = img.height * canvasRatio;
+        sx = (img.width - sw) / 2;
+      } else {
+        sh = img.width / canvasRatio;
+        sy = (img.height - sh) / 2;
+      }
+      ctx.drawImage(img, sx, sy, sw, sh, 0, 0, W, H);
+
+      // Okunaklılık için sıcak koyu gradyan karartma katmanı
+      const grad = ctx.createLinearGradient(0, 0, 0, H);
+      grad.addColorStop(0, 'rgba(0, 0, 0, 0.38)');
+      grad.addColorStop(0.5, 'rgba(20, 10, 0, 0.56)');
+      grad.addColorStop(1, 'rgba(0, 0, 0, 0.8)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+
+      drawQuoteOverlay(quote, font);
+    }
+
+    // Görsel yüklenemezse canlı sarı-turuncu-kehribar gradyan yedek arka plan
+    function drawFallbackCanvas(quote, font) {
+      const W = canvas.width;
+      const H = canvas.height;
+      const grad = ctx.createLinearGradient(0, 0, W, H);
+      grad.addColorStop(0, '#facc15');
+      grad.addColorStop(0.45, '#f59e0b');
+      grad.addColorStop(1, '#c2410c');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+
+      drawQuoteOverlay(quote, font);
+    }
+
+    function drawQuoteOverlay(quote, font) {
+      const W = canvas.width;
+      const H = canvas.height;
+
+      // İnce altın çerçeve
+      ctx.strokeStyle = 'rgba(253, 224, 71, 0.6)';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(42, 42, W - 84, H - 84);
+
+      // Üst başlık
+      ctx.fillStyle = '#fde047';
+      ctx.font = `700 32px 'Poppins', sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.fillText('GÜNÜN ÖZÜ', W / 2, 130);
+      // Günün sözü (uzun metinlerin çerçeveden taşmasını önleyen dinamik ölçekleme)
+      let fontSize = Math.round(62 * font.scale);
+      const maxTextWidth = W - 180;
+      const maxTextHeight = H - 520;
+      let lines = [];
+      let lineHeight = 0;
+
+      while (fontSize >= 32) {
+        ctx.font = `700 ${fontSize}px ${font.css}`;
+        lineHeight = fontSize * 1.38;
+        lines = wrapText(ctx, `“${quote.text}”`, maxTextWidth);
+        if (lines.length * lineHeight <= maxTextHeight) {
+          break;
+        }
+        fontSize -= 2;
+      }
+
+      ctx.fillStyle = '#ffffff';
+      ctx.shadowColor = 'rgba(0,0,0,0.7)';
+      ctx.shadowBlur = 16;
+
+      const totalHeight = lines.length * lineHeight;
+      let startY = (H - totalHeight) / 2 + fontSize * 0.35;
+
+      lines.forEach(line => {
+        ctx.fillText(line, W / 2, startY);
+        startY += lineHeight;
+      });
+
+      // Yazar adı
+      ctx.shadowBlur = 8;
+      ctx.fillStyle = '#fde047';
+      ctx.font = `600 34px 'Poppins', sans-serif`;
+      ctx.fillText(`— ${quote.author}`, W / 2, startY + 38);
+
+      ctx.shadowBlur = 0;
+    }
+
+    // Canlı saat, 08:00 geri sayımı ve mükerrer bildirim koruması
+    let lastCheckedDay = getCycleDayIndex();
+    let lastNotifiedDay = Number(localStorage.getItem('gununOzuLastNotifiedDay') ?? -1);
+
+    function updateClocks() {
+      const now = new Date();
+      document.getElementById('currentDate').textContent = now.toLocaleDateString('tr-TR', {
+        weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+      });
+      document.getElementById('liveClock').textContent = now.toLocaleTimeString('tr-TR');
+
+      const next8 = new Date(now);
+      next8.setHours(8, 0, 0, 0);
+      if (now >= next8) {
+        next8.setDate(next8.getDate() + 1);
+      }
+      const diff = next8 - now;
+      const hrs = String(Math.floor(diff / 3600000)).padStart(2, '0');
+      const mins = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
+      const secs = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+      document.getElementById('countdown').textContent = `${hrs}:${mins}:${secs}`;
+
+      const currentDayIdx = getCycleDayIndex();
+      if (currentDayIdx !== lastCheckedDay) {
+        lastCheckedDay = currentDayIdx;
+        renderCard();
+        if (now.getHours() === 8 && lastNotifiedDay !== currentDayIdx) {
+          lastNotifiedDay = currentDayIdx;
+          localStorage.setItem('gununOzuLastNotifiedDay', String(currentDayIdx));
+          sendNotification();
+        }
+      }
+    }
+
+    // Çift korumalı PNG indirme (toBlob -> URL.createObjectURL, yedek toDataURL)
+    function triggerDownloadLink(href, filename) {
+      const link = document.createElement('a');
+      link.download = filename;
+      link.href = href;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    document.getElementById('downloadBtn').addEventListener('click', () => {
+      const dateTag = getCycleDate().toISOString().slice(0, 10);
+      const filename = `gunun-ozu-${dateTag}.png`;
+
+      const fallbackToDataUrl = () => {
+        try {
+          triggerDownloadLink(canvas.toDataURL('image/png'), filename);
+          statusMsg.textContent = 'Görsel cihazınıza indirildi!';
+        } catch (err) {
+          statusMsg.textContent = 'İndirme sırasında bir hata oluştu.';
+        }
+      };
+
+      if (canvas.toBlob) {
+        try {
+          canvas.toBlob((blob) => {
+            if (!blob) {
+              fallbackToDataUrl();
+              return;
+            }
+            const url = URL.createObjectURL(blob);
+            triggerDownloadLink(url, filename);
+            statusMsg.textContent = 'Görsel cihazınıza indirildi!';
+            setTimeout(() => URL.revokeObjectURL(url), 1500);
+          }, 'image/png');
+        } catch (err) {
+          fallbackToDataUrl();
+        }
+      } else {
+        fallbackToDataUrl();
+      }
+    });
+
+    // Bildirim gönderme
+    function sendNotification() {
+      if (!('Notification' in window) || Notification.permission !== 'granted') return;
+      const { quote } = getTodayData();
+      new Notification('Günün Özü ☀️', {
+        body: `“${quote.text}” — ${quote.author}`,
+      });
+    }
+
+    document.getElementById('enableNotifBtn').addEventListener('click', async () => {
+      if (!('Notification' in window)) {
+        statusMsg.textContent = 'Tarayıcınız bildirimleri desteklemiyor.';
+        return;
+      }
+      const perm = await Notification.requestPermission();
+      if (perm === 'granted') {
+        statusMsg.textContent = "Bildirimler aktif! Her sabah 08:00'de hatırlatılacak.";
+      } else {
+        statusMsg.textContent = 'Bildirim izni verilmedi.';
+      }
+    });
+
+    // Açık / Koyu Tema geçişi
+    const themeToggle = document.getElementById('themeToggle');
+    themeToggle.addEventListener('click', () => {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      document.documentElement.setAttribute('data-theme', isDark ? 'light' : 'dark');
+      themeToggle.textContent = isDark ? '🌙' : '☀️';
+    });
+
+    // Tek dosya içi PWA Manifest tanımlaması
+    const manifestData = {
+      name: "Günün Özü",
+      short_name: "Günün Özü",
+      start_url: window.location.href,
+      display: "standalone",
+      background_color: "#f59e0b",
+      theme_color: "#f59e0b",
+      description: "Her sabah saat 08:00'de anlamlı güzel sözler."
+    };
+    const manifestBlob = new Blob([JSON.stringify(manifestData)], { type: 'application/json' });
+    const manifestLink = document.createElement('link');
+    manifestLink.rel = 'manifest';
+    manifestLink.href = URL.createObjectURL(manifestBlob);
+    document.head.appendChild(manifestLink);
+
+    // Uygulamayı İndir / Ana Ekrana Ekle Akışı
+    const installBtn = document.getElementById('installBtn');
+    const iosModal = document.getElementById('iosModal');
+    const closeIosModal = document.getElementById('closeIosModal');
+    let deferredPrompt = null;
+
+    // Uygulama zaten ana ekrandan (standalone) açıldıysa butonu gizle
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    if (isStandalone) {
+      installBtn.classList.add('hidden');
+    }
+
+    // Android / Chrome / Edge kurulum isteğini yakala
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      if (!isStandalone) {
+        installBtn.classList.remove('hidden');
+      }
+    });
+
+    // Başarıyla kurulduğunda butonu gizle
+    window.addEventListener('appinstalled', () => {
+      deferredPrompt = null;
+      installBtn.classList.add('hidden');
+      statusMsg.textContent = 'Uygulama ana ekranınıza eklendi!';
+    });
+
+    installBtn.addEventListener('click', async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') {
+          installBtn.classList.add('hidden');
+        }
+        deferredPrompt = null;
+      } else {
+        // iOS Safari veya otomatik istemi desteklemeyen tarayıcılarda rehber göster
+        iosModal.classList.remove('hidden');
+      }
+    });
+
+    closeIosModal.addEventListener('click', () => {
+      iosModal.classList.add('hidden');
+    });
+
+    iosModal.addEventListener('click', (e) => {
+      if (e.target === iosModal) {
+        iosModal.classList.add('hidden');
+      }
+    });
+
+    // Uygulamayı başlat
+    renderCard();
+    updateClocks();
+    setInterval(updateClocks, 1000);
+  </script>
+</body>
+</html>

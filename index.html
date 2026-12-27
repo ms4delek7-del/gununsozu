@@ -9,6 +9,8 @@
   <meta name="apple-mobile-web-app-title" content="Günün Özü" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="description" content="Her sabah saat 08:00'de anlamlı güzel sözler ve estetik görseller paylaşan modern web uygulaması." />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
   <title>Günün Özü</title>
 
   <!-- 10 Farklı Türkçe Destekli Google Font -->
@@ -823,25 +825,20 @@
       return iconCanvas.toDataURL('image/png');
     }
 
+    // iOS ana ekran kısayol ikonu (apple-touch-icon)
+    const appleIconLink = document.createElement('link');
+    appleIconLink.rel = 'apple-touch-icon';
+    appleIconLink.href = createAppIconDataUrl(192);
+    document.head.appendChild(appleIconLink);
+
     // Tek dosya içi PWA Manifest tanımlaması (ikonlar dahil)
-    const manifestData = {
-      name: "Günün Özü",
-      short_name: "Günün Özü",
-      start_url: window.location.href,
-      display: "standalone",
-      background_color: "#f59e0b",
-      theme_color: "#f59e0b",
-      description: "Her sabah saat 08:00'de anlamlı güzel sözler.",
-      icons: [
-        { src: createAppIconDataUrl(192), sizes: "192x192", type: "image/png", purpose: "any maskable" },
-        { src: createAppIconDataUrl(512), sizes: "512x512", type: "image/png", purpose: "any maskable" }
-      ]
-    };
-    const manifestBlob = new Blob([JSON.stringify(manifestData)], { type: 'application/json' });
-    const manifestLink = document.createElement('link');
-    manifestLink.rel = 'manifest';
-    manifestLink.href = URL.createObjectURL(manifestBlob);
-    document.head.appendChild(manifestLink);
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js').catch((err) => {
+          console.log('Service Worker kaydı başarısız:', err);
+        });
+      });
+    }
 
     // Uygulamayı İndir / Ana Ekrana Ekle Akışı
     const installBtn = document.getElementById('installBtn');
@@ -866,6 +863,49 @@
       if (!isStandalone) {
         installBtn.classList.remove('hidden');
       }
+    });
+
+    // Başarıyla kurulduğunda butonu gizle
+    window.addEventListener('appinstalled', () => {
+      deferredPrompt = null;
+      installBtn.classList.add('hidden');
+      statusMsg.textContent = 'Uygulama ana ekranınıza eklendi!';
+    });
+
+    installBtn.addEventListener('click', async () => {
+      if (deferredPrompt) {
+        try {
+          deferredPrompt.prompt();
+          const { outcome } = await deferredPrompt.userChoice;
+          deferredPrompt = null;
+          if (outcome === 'accepted') {
+            installBtn.classList.add('hidden');
+            statusMsg.textContent = 'Uygulama ana ekranınıza ekleniyor...';
+            return;
+          }
+        } catch (err) {
+          deferredPrompt = null;
+        }
+      }
+
+      // Otomatik pencere açılamadıysa veya takıldıysa cihaza özel kesin rehber göster
+      if (isAndroid) {
+        installGuideBody.innerHTML = `
+          <p>Android'de <strong>Günün Özü</strong>'nü ana ekrana eklemek için:</p>
+          <p>1. Sağ üstteki <strong>⋮ (Üç Nokta)</strong> menüsüne dokunun.<br>2. <strong>"Ana ekrana ekle"</strong> seçeneğini seçin.<br>3. Onaylayıp kısayolu oluşturun.</p>
+          <p style="font-size:0.74rem; opacity:0.8; margin-top:6px;"><em>Not: Otomatik "Yükle" penceresi yalnızca gerçek <code>manifest.json</code> ve <code>sw.js</code> ile HTTPS sunucusunda çalışır.</em></p>
+        `;
+      } else if (isIOS) {
+        installGuideBody.innerHTML = `
+          <p>iPhone / iPad'de <strong>Günün Özü</strong>'nü uygulama olarak kullanmak için:</p>
+          <p>1. Alt menüdeki <strong>Paylaş</strong> (kare içinde yukarı ok) simgesine dokunun.<br>2. <strong>"Ana Ekrana Ekle"</strong> seçeneğini seçin.</p>
+        `;
+      } else {
+        installGuideBody.innerHTML = `
+          <p>Tarayıcı menüsünden <strong>"Uygulamayı yükle"</strong> veya <strong>"Ana ekrana ekle"</strong> seçeneğini kullanarak ekleyebilirsiniz.</p>
+        `;
+      }
+      iosModal.classList.remove('hidden');
     });
 
     // Başarıyla kurulduğunda butonu gizle

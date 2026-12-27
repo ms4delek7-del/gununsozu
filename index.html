@@ -9,8 +9,6 @@
   <meta name="apple-mobile-web-app-title" content="Günün Özü" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="description" content="Her sabah saat 08:00'de anlamlı güzel sözler ve estetik görseller paylaşan modern web uygulaması." />
-  <link rel="manifest" href="manifest.json" />
-  <link rel="apple-touch-icon" href="icon-192.png" />
   <title>Günün Özü</title>
 
   <!-- 10 Farklı Türkçe Destekli Google Font -->
@@ -772,25 +770,14 @@
       const { quote } = getTodayData();
       const options = {
         body: `“${quote.text}” — ${quote.author}`,
-        icon: 'icon-192.png'
+        icon: appIconDataUrl
       };
-      if (navigator.serviceWorker && navigator.serviceWorker.ready) {
-        navigator.serviceWorker.ready
-          .then((reg) => reg.showNotification('Günün Özü ☀️', options))
-          .catch(() => new Notification('Günün Özü ☀️', options));
-      } else {
-        new Notification('Günün Özü ☀️', options);
-      }
+      new Notification('Günün Özü ☀️', options);
     }
 
     document.getElementById('enableNotifBtn').addEventListener('click', async () => {
       if (!('Notification' in window)) {
         statusMsg.textContent = 'Bu tarayıcı bildirimleri desteklemiyor. iOS için uygulamayı önce Ana Ekrana ekleyin.';
-        return;
-      }
-
-      if (window.location.protocol === 'file:') {
-        statusMsg.textContent = 'Bildirimler için uygulamayı HTTPS (GitHub Pages vb.) üzerinden açmalısınız.';
         return;
       }
 
@@ -809,6 +796,7 @@
         const perm = await Notification.requestPermission();
         if (perm === 'granted') {
           statusMsg.textContent = "Bildirimler aktif! Her sabah 08:00'de hatırlatılacak.";
+          sendNotification();
         } else if (perm === 'denied') {
           statusMsg.textContent = 'Bildirim izni reddedildi. Tarayıcı ayarlarından tekrar izin verebilirsiniz.';
         } else {
@@ -850,26 +838,17 @@
     }
 
     // iOS ana ekran kısayol ikonu (apple-touch-icon)
+    const appIconDataUrl = createAppIconDataUrl(192);
     const appleIconLink = document.createElement('link');
     appleIconLink.rel = 'apple-touch-icon';
-    appleIconLink.href = createAppIconDataUrl(192);
+    appleIconLink.href = appIconDataUrl;
     document.head.appendChild(appleIconLink);
 
-    // Tek dosya içi PWA Manifest tanımlaması (ikonlar dahil)
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('sw.js').catch((err) => {
-          console.log('Service Worker kaydı başarısız:', err);
-        });
-      });
-    }
-
-    // Uygulamayı İndir / Ana Ekrana Ekle Akışı
+    // Uygulamayı İndir / Ana Ekrana Ekle Rehber Akışı (Android & iOS)
     const installBtn = document.getElementById('installBtn');
     const iosModal = document.getElementById('iosModal');
     const closeIosModal = document.getElementById('closeIosModal');
     const installGuideBody = document.getElementById('installGuideBody');
-    let deferredPrompt = null;
 
     const isAndroid = /Android/i.test(navigator.userAgent);
     const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
@@ -880,44 +859,11 @@
       installBtn.classList.add('hidden');
     }
 
-    // Android / Chrome / Edge kurulum isteğini yakala
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredPrompt = e;
-      if (!isStandalone) {
-        installBtn.classList.remove('hidden');
-      }
-    });
-
-    // Başarıyla kurulduğunda butonu gizle
-    window.addEventListener('appinstalled', () => {
-      deferredPrompt = null;
-      installBtn.classList.add('hidden');
-      statusMsg.textContent = 'Uygulama ana ekranınıza eklendi!';
-    });
-
-    installBtn.addEventListener('click', async () => {
-      if (deferredPrompt) {
-        try {
-          deferredPrompt.prompt();
-          const { outcome } = await deferredPrompt.userChoice;
-          deferredPrompt = null;
-          if (outcome === 'accepted') {
-            installBtn.classList.add('hidden');
-            statusMsg.textContent = 'Uygulama ana ekranınıza ekleniyor...';
-            return;
-          }
-        } catch (err) {
-          deferredPrompt = null;
-        }
-      }
-
-      // Otomatik pencere açılamadıysa veya takıldıysa cihaza özel kesin rehber göster
+    installBtn.addEventListener('click', () => {
       if (isAndroid) {
         installGuideBody.innerHTML = `
           <p>Android'de <strong>Günün Özü</strong>'nü ana ekrana eklemek için:</p>
           <p>1. Sağ üstteki <strong>⋮ (Üç Nokta)</strong> menüsüne dokunun.<br>2. <strong>"Ana ekrana ekle"</strong> seçeneğini seçin.<br>3. Onaylayıp kısayolu oluşturun.</p>
-          <p style="font-size:0.74rem; opacity:0.8; margin-top:6px;"><em>Not: Otomatik "Yükle" penceresi yalnızca gerçek <code>manifest.json</code> ve <code>sw.js</code> ile HTTPS sunucusunda çalışır.</em></p>
         `;
       } else if (isIOS) {
         installGuideBody.innerHTML = `
@@ -926,7 +872,8 @@
         `;
       } else {
         installGuideBody.innerHTML = `
-          <p>Tarayıcı menüsünden <strong>"Uygulamayı yükle"</strong> veya <strong>"Ana ekrana ekle"</strong> seçeneğini kullanarak ekleyebilirsiniz.</p>
+          <p><strong>Android (Chrome):</strong> Sağ üstteki <strong>⋮</strong> menüsü → <strong>"Ana ekrana ekle"</strong></p>
+          <p style="margin-top:8px;"><strong>iPhone / iPad (Safari):</strong> Alt menüdeki <strong>Paylaş</strong> → <strong>"Ana Ekrana Ekle"</strong></p>
         `;
       }
       iosModal.classList.remove('hidden');
